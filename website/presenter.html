@@ -12,6 +12,12 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) min
 .notes{flex:1;min-height:0;overflow:auto;background:#1b1b1b;border:1px solid #2c2c2c;border-radius:10px;padding:16px 20px}
 .notes p{margin:0 0 .9em;white-space:pre-wrap;font-size:var(--fs,20px);line-height:1.45}
 .bar{display:flex;gap:8px;align-items:center}
+.notes{flex:1.15}.qwrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.qwrap.off{flex:0 0 auto}.qwrap.off .qbody{display:none}
+.qhead{display:flex;gap:10px;align-items:center}.qhead .lab{margin:0;white-space:nowrap}.qhead input{flex:1;min-width:0;background:#1b1b1b;color:#f2f2f2;border:1px solid #3a3a3a;border-radius:980px;padding:6px 14px;font-size:14px}
+.qbody{flex:1;min-height:0;overflow:auto;background:#1b1b1b;border:1px solid #2c2c2c;border-radius:10px;padding:6px 14px}
+.qbody h4{margin:14px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9a9a9a;font-weight:600}
+.qbody details{border-bottom:1px solid #2c2c2c;padding:8px 0}.qbody summary{cursor:pointer;font-weight:600;font-size:calc(var(--fs,20px)*.78);line-height:1.35}
+.qbody details div{margin-top:6px;color:#dcdcdc;font-size:calc(var(--fs,20px)*.74);line-height:1.5}.qbody .none{color:#9a9a9a;padding:10px 0}
 @media(max-width:900px){main{grid-template-columns:1fr}}
 </style></head><body>
 <header><b>Presenter view</b><span id="deck" class="chip"></span><span class="sp"></span>
@@ -21,11 +27,12 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) min
 <main><section class="l"><div><p class="lab">Current slide</p></div><div class="cur"><div class="pane" style="width:100%"><img id="cur" alt="Current slide"></div></div></section>
 <section class="r"><div class="nx"><div class="next"><p class="lab">Next slide</p><div class="pane"><img id="nxt" alt="Next slide"></div></div><div class="end" id="endmsg" hidden>End of presentation</div></div>
 <div class="bar"><button id="prev">‹ Previous</button><button id="next" class="pri">Next ›</button><span class="sp"></span><button id="fm" aria-label="Smaller text">A−</button><button id="fp" aria-label="Larger text">A+</button></div>
-<div><p class="lab" style="margin-top:2px">Speaker notes</p></div><div class="notes" id="notes"></div></section></main>
+<div><p class="lab" style="margin-top:2px">Speaker notes</p></div><div class="notes" id="notes"></div>
+<div class="qwrap" id="qwrap"><div class="qhead"><p class="lab">Likely questions <span id="qn"></span></p><input id="qs" type="search" placeholder="Search questions" aria-label="Search questions"><button id="qt">Hide</button></div><div class="qbody" id="qbody"></div></div></section></main>
 <script>
 const q=new URLSearchParams(location.search),slug=["proposal","intermediate","final"].includes(q.get("deck"))?q.get("deck"):"final",$=id=>document.getElementById(id);
 const NAMES={proposal:"Proposal",intermediate:"Intermediate",final:"Final presentation"};$("deck").textContent=NAMES[slug];document.title="Presenter view: "+NAMES[slug];
-let N=1,notes=[],i=1;const p=n=>`slides/${slug}/s-${String(n).padStart(2,"0")}.jpg`;
+let N=1,notes=[],qa=[],i=1;const p=n=>`slides/${slug}/s-${String(n).padStart(2,"0")}.jpg`;
 const bc="BroadcastChannel"in window?new BroadcastChannel("fraud-deck-"+slug):null;let remote=false;
 function esc(t){return t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
 function go(n,fromRemote){i=Math.min(N,Math.max(1,n));$("cur").src=p(i);$("num").textContent=i;
@@ -42,5 +49,10 @@ $("fm").onclick=()=>setFs(fs-2);$("fp").onclick=()=>setFs(fs+2);
 let sec=0,run=true;const pad=n=>String(n).padStart(2,"0"),show=()=>{$("tm").textContent=(sec>=3600?pad(Math.floor(sec/3600))+":":"")+pad(Math.floor(sec%3600/60))+":"+pad(sec%60)};
 setInterval(()=>{if(run){sec++;show()}$("clk").textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})},1000);$("clk").textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 $("tp").onclick=()=>{run=!run;$("tp").textContent=run?"Pause":"Resume"};$("tr").onclick=()=>{sec=0;show()};
-fetch(`notes/${slug}.json`).then(r=>r.json()).then(d=>{N=d.count;notes=d.notes;$("tot").textContent=N;go(1,true);if(bc)bc.postMessage({t:"hello"})}).catch(()=>{$("notes").innerHTML="<p>Could not load the notes.</p>"});
+function renderQa(){const t=$("qs").value.trim().toLowerCase(),list=qa.filter(x=>!t||(x.q+" "+x.a).toLowerCase().includes(t));let last=null,h="";
+ for(const x of list){if(x.cat&&x.cat!==last){h+="<h4>"+esc(x.cat)+"</h4>";last=x.cat}h+="<details><summary>"+esc(x.q)+"</summary><div>"+esc(x.a)+"</div></details>"}
+ $("qbody").innerHTML=h||'<div class="none">No matching questions.</div>';$("qn").textContent="("+(t?list.length+" of ":"")+qa.length+")"}
+$("qs").oninput=renderQa;$("qt").onclick=()=>{const off=$("qwrap").classList.toggle("off");$("qt").textContent=off?"Show":"Hide"};
+document.addEventListener("keydown",e=>{if(e.target.id==="qs")e.stopPropagation()},true);
+fetch(`notes/${slug}.json`).then(r=>r.json()).then(d=>{N=d.count;notes=d.notes;qa=d.qa||[];renderQa();$("tot").textContent=N;go(1,true);if(bc)bc.postMessage({t:"hello"})}).catch(()=>{$("notes").innerHTML="<p>Could not load the notes.</p>"});
 </script></body></html>
