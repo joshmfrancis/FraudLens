@@ -79,4 +79,6 @@ A full run now takes roughly 1 to 2 hours (data generation plus the wider tuning
 `reports/` results.json, cv_results.json, figures, report draft (make_report.py rebuilds it) | `models/` trained models | `data/sample/` 5,000-row sample.
 
 ## Published website
+Live site: https://fraudlens-ml.netlify.app
+
 The `website/` folder at the repository root is a static copy of the demo plus the final report and the three presentations. Its demo scores in the browser (the models are exported to plain arrays by `app/export_web_models.py`, which `run_all.py` runs at the end), so any static host works. To view it locally: `cd website && python -m http.server 8080`, then open http://localhost:8080. Netlify publishes it using `netlify.toml` at the repository root.

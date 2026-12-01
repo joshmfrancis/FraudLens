@@ -2,6 +2,8 @@
 
 Joshua Francis and Logan Digilormo. Graduate Machine Learning, LSU Shreveport.
 
+**Live website: https://fraudlens-ml.netlify.app** (try the demo, read the final report, and view the three presentations)
+
 Eight classical machine learning models (logistic regression, decision tree, random forest, extra trees, XGBoost, LightGBM,
 calibrated linear SVM, Naive Bayes) for detecting fraud in simulated credit card transactions, with time-aware cross-validation,
 F1 and PR-AUC reporting, SVD and t-SNE dimensionality reduction, and an Apple-inspired web demo (published as a static site on Netlify).
