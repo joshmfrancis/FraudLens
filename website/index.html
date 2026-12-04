@@ -66,13 +66,13 @@ nav.tabs .tl a{white-space:nowrap;padding:6px 12px;border-radius:980px;color:var
 nav.tabs .tl a.on{color:var(--text);background:var(--alt);font-weight:600}@media(max-width:734px){nav.tabs b{display:none}nav.tabs .tl{justify-content:flex-start}nav.tabs .tl a{display:block!important}}</style>
 </head>
 <body>
-<nav class="tabs" aria-label="Main"><b>FraudLens</b><div class="tl"><a href="index.html" class=on aria-current=page>Demo</a><a href="proposal.html">Proposal</a><a href="intermediate.html">Intermediate</a><a href="final.html">Final Presentation</a><a href="https://github.com/joshmfrancis/FraudLens" target="_blank" rel="noopener">GitHub -Üó</a></div><button class="ib" id="theme" aria-label="Toggle dark mode">-óê</button></nav>
+<nav class="tabs" aria-label="Main"><b>FraudLens</b><div class="tl"><a href="index.html" class=on aria-current=page>Demo</a><a href="proposal.html">Proposal</a><a href="intermediate.html">Intermediate</a><a href="final.html">Final Presentation</a><a href="https://github.com/joshmfrancis/FraudLens" target="_blank" rel="noopener">GitHub ‚Üó</a></div><button class="ib" id="theme" aria-label="Toggle dark mode">‚óê</button></nav>
 
 <header class="hero">
   <p class="eyebrow">Classical machine learning on simulated data</p>
   <h1>Spot fraud<br>before it spends.</h1>
-  <p class="sub">Eight models read a purchase the way a careful bank would: the amount, the hour, and the customer--ôs own history.</p>
-  <a class="btn" href="#try">Try the demo</a><a class="link" href="#results">See the results --∫</a>
+  <p class="sub">Eight models read a purchase the way a careful bank would: the amount, the hour, and the customer‚Äôs own history.</p>
+  <a class="btn" href="#try">Try the demo</a><a class="link" href="#results">See the results ‚Ä∫</a>
 </header>
 
 <section id="try"><div class="wide">
@@ -102,7 +102,7 @@ nav.tabs .tl a.on{color:var(--text);background:var(--alt);font-weight:600}@media
       <datalist id="cl"></datalist>
     </form>
     <div class="card res rv" aria-live="polite">
-      <div class="gauge"><svg width="200" height="200" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="68" fill="none" stroke="var(--alt)" stroke-width="12"/><circle class="ring" id="ring" cx="80" cy="80" r="68" fill="none" stroke="var(--blue)" stroke-width="12" stroke-linecap="round" stroke-dasharray="427.26" stroke-dashoffset="427.26"/></svg><div class="n"><b id="sc">---</b><span>fraud score</span></div></div>
+      <div class="gauge"><svg width="200" height="200" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="68" fill="none" stroke="var(--alt)" stroke-width="12"/><circle class="ring" id="ring" cx="80" cy="80" r="68" fill="none" stroke="var(--blue)" stroke-width="12" stroke-linecap="round" stroke-dasharray="427.26" stroke-dashoffset="427.26"/></svg><div class="n"><b id="sc">-</b><span>fraud score</span></div></div>
       <p style="margin:18px 0 0"><span class="pill" id="vd" style="background:var(--muted)">Ready</span></p>
       <p class="meta" id="meta">Choose a scenario to begin.</p>
       <div class="rows"><h3>What moved the score</h3><div id="drv"></div></div>
@@ -113,10 +113,10 @@ nav.tabs .tl a.on{color:var(--text);background:var(--alt);font-weight:600}@media
 </div></section>
 
 <section id="how" class="alt"><div class="wide">
-  <div class="head rv"><h2>How it reads a purchase.</h2><p>Four families of signals, built from each customer--ôs past only.</p></div>
+  <div class="head rv"><h2>How it reads a purchase.</h2><p>Four families of signals, built from each customer‚Äôs past only.</p></div>
   <div class="cards4">
-    <div class="card rv"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><h3>Location</h3><p>Miles from the customer--ôs home to the merchant.</p></div>
-    <div class="card rv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Time</h3><p>Hour, weekday, and whether it--ôs late at night.</p></div>
+    <div class="card rv"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><h3>Location</h3><p>Miles from the customer‚Äôs home to the merchant.</p></div>
+    <div class="card rv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Time</h3><p>Hour, weekday, and whether it‚Äôs late at night.</p></div>
     <div class="card rv"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><h3>Behavior</h3><p>Amount compared with what this customer usually spends.</p></div>
     <div class="card rv"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5"/></svg><h3>Movement</h3><p>Time and distance since the previous purchase.</p></div>
   </div>
@@ -130,7 +130,7 @@ nav.tabs .tl a.on{color:var(--text);background:var(--alt);font-weight:600}@media
     <div class="card rv"><h3>What drives the score</h3><div id="imp"></div></div>
     <div class="card rv"><h3>Do the features help?</h3><div id="abl"></div><p class="fine">Test PR-AUC for the best model with feature groups added.</p></div>
     <div class="card rv" style="grid-column:1/-1"><h3>Seeing the data in two dimensions</h3><div class="grid"><figure style="margin:0"><img src="assets/svd_2d.png" alt="SVD projection: fraud and normal transactions overlap heavily in the first two components" style="width:100%;border-radius:16px" loading="lazy"><figcaption class="fine">SVD, first two components. Fraud overlaps normal activity.</figcaption></figure><figure style="margin:0"><img src="assets/tsne.png" alt="t-SNE embedding of a balanced sample: fraud forms local clusters" style="width:100%;border-radius:16px" loading="lazy"><figcaption class="fine">t-SNE on a balanced sample. Fraud forms local clusters.</figcaption></figure></div></div>
-    <div class="card rv" style="grid-column:1/-1"><div class="trap"><b id="trap">---</b><div><h3 style="margin:0 0 4px;font-size:21px">The accuracy trap</h3><span style="color:var(--muted)">A model that always answers --únot fraud--ù scores this on our data and catches nothing. That--ôs why we report F1 and PR-AUC.</span></div></div></div>
+    <div class="card rv" style="grid-column:1/-1"><div class="trap"><b id="trap">-</b><div><h3 style="margin:0 0 4px;font-size:21px">The accuracy trap</h3><span style="color:var(--muted)">A model that always answers ‚Äúnot fraud‚Äù scores this on our data and catches nothing. That‚Äôs why we report F1 and PR-AUC.</span></div></div></div>
   </div>
 </div></section>
 
