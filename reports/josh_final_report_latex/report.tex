@@ -1,0 +1,206 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Credit Card Fraud Detection with Classical Machine Learning}
+
+\author{\IEEEauthorblockN{Joshua Francis}
+\IEEEauthorblockA{\textit{Graduate student, CSC 667} \\
+\textit{Dept. of Computer Science}\\
+\textit{Louisiana State University Shreveport}\\
+Shreveport, LA, USA}
+\and
+\IEEEauthorblockN{Logan Digilormo}
+\IEEEauthorblockA{\textit{Undergraduate student, CSC 467} \\
+\textit{Dept. of Computer Science}\\
+\textit{Louisiana State University Shreveport}\\
+Shreveport, LA, USA}
+\and
+\IEEEauthorblockN{Subhajit Chakrabarty, Ph.D.}
+\IEEEauthorblockA{\textit{Professor} \\
+\textit{Dept. of Computer Science}\\
+\textit{Louisiana State University Shreveport}\\
+Shreveport, LA, USA}
+}
+
+\maketitle
+
+\begin{abstract}
+Credit card fraud is rare, so a model can look 99\% accurate and still catch nothing. I believe this makes fraud detection a good problem for testing how honestly we measure a model. This report describes my part of a two-person class project (with Logan Digilormo) that detects fraud in 877,369 simulated card purchases. I built and tested four models: logistic regression, a decision tree, a random forest, and extra trees. Logan built four others, which I only mention for comparison. I created features from each customer's past purchases and tested every model in time order, training on earlier months and testing on later ones. The random forest was the best of my four. On the final test month (December) it found 443 of 652 fraud cases with 158 false alarms (F1 0.71, PR-AUC 0.76). Logistic regression failed. The data is simulated, so these results compare methods and do not predict real-world accuracy. The code and a live demo are public, and the link is in the User Guide.
+\end{abstract}
+
+\section{Introduction to the Problem}
+\subsection{The Problem and Use Case}
+When someone swipes a credit card, the bank has a split second to decide if the purchase is approved or blocked. Almost every purchase is real, but a few are fraud. I believe the cost of a wrong decision goes both ways. If the bank misses fraud, it loses money. If the bank blocks a real purchase, which is a false alarm, the customer gets upset. Our project builds models that give every purchase a fraud score. A cutoff then turns that score into ``flag'' or ``allow.''
+
+This was a team project. I built and tested four models: logistic regression, a decision tree, a random forest, and extra trees. I also built the customer-history features. Logan Digilormo built four other models: XGBoost, LightGBM, a linear SVM, and Naive Bayes. This report covers my part, and I mention Logan's models only for comparison.
+
+\subsection{Objectives}
+\begin{enumerate}
+\item Build features from each customer's own past purchases.
+\item Train four models and compare them fairly.
+\item Handle the fact that fraud is very rare.
+\item Test in time order so no model sees the future.
+\item Share the code and a demo that anyone can run.
+\end{enumerate}
+
+\subsection{Significance}
+Fraud detection is easy to get wrong, which is why I believe it is a good case study. In our data, 98.93\% of purchases are legitimate. A model that always says ``not fraud'' would be 98.93\% accurate, but it would catch nothing. Therefore, accuracy alone is not a good measure here. Another danger is leakage, which is when a model sees information from the future. Leakage makes scores look great until the model is used for real. This project shows how to avoid both problems.
+
+\section{Related Concepts and Methods Learnt in Course}
+In class we learned NumPy arrays, including indexing and slicing. In the project I used arrays to compute values for all 877,369 purchases at once, such as the distance from a customer's home to the store. Training a model means making its loss smaller. I used cross-entropy (log loss). Logistic regression makes it smaller directly, and the tree models use it to pick their splits.
+
+Logistic regression draws one straight dividing line. A decision tree asks a chain of yes/no questions. A random forest builds many trees on random samples and averages them. Extra trees do the same, but they pick split points at random. I used scikit-learn for all four.
+
+A model should be judged on data it has not seen. Regular cross-validation shuffles the rows. Along this line of reasoning, a shuffled test would let a model train on purchases that happen after the ones it is tested on. This is not fair, so I used time-ordered validation (Section~\ref{sec:method}). Extra trees showed overfitting clearly: PR-AUC of 0.81 on training data, but only 0.49 on the test month. For tuning, I used grid search, which tries each setting from a small list and keeps the one with the best cross-validation score.
+
+Fraud is only 1.07\% of the data. I did not delete or invent rows. Instead, I used class weights, which make one fraud example count about 85 times more than a normal one during training. I report four metrics. Precision is how many flagged purchases are really fraud. Recall is how much of all fraud was caught. F1 combines the two. PR-AUC is the area under the precision-recall curve, and it is fair for rare events. A random guesser gets a PR-AUC of only 0.005 here.
+
+\section{Similar Work Done by Others}
+Dal Pozzolo \textit{et al.} \cite{dalpozzolo} studied fraud detection on millions of real card transactions. They point out that fraud is rare, that customer behavior changes over time, and that accuracy is a poor measure. I believe our project follows the same advice, because we test in time order and use PR-AUC instead of accuracy.
+
+Real bank data is private. Therefore, we used the open-source Sparkov generator \cite{sparkov}. It creates fake customers, stores, and purchases, with a separate pattern for fraud. A public project on GitHub uses similar data, but it trains only two models and reports accuracy. Our project is different in four ways. We test in time order, we add customer-history features, we compare more models, and we use PR-AUC.
+
+\section{Outputs}
+\subsection{Data, Features, and Testing Method}\label{sec:method}
+We generated one year of purchases: 877,369 purchases by 998 customers, and 9,377 of them (1.07\%) are fraud. Fig.~\ref{fig:pipe} shows the steps. January to November is the development period, used for training and tuning. December is the test month, and it is used only once at the end (131,606 purchases, 652 of them fraud).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_pipeline.png}
+\caption{The pipeline. Steps 1 to 3 prepare the data in time order. Steps 4 and 5 use only the development months to pick settings and a cutoff. Step 6 scores December once.}
+\label{fig:pipe}
+\end{figure}
+
+There are 31 features. They are purchase amount, hour, weekday, a night flag, distance from home, merchant category, and nine history features. The history features describe the customer's own past, such as the time since their last purchase, how the amount compares with their usual spending, and how many purchases they made in the last hour or day. They use only earlier purchases, never the current one or later ones.
+
+For testing, I split the development months into six chunks (Fig.~\ref{fig:cv}). Each fold trains on the earlier chunks and tests on the next one. In turn, the model never trains on the future. I chose the settings with the best average PR-AUC across the five folds. Then I chose each model's cutoff as the value with the best F1 on those validation predictions. Last but not least, I scored December once.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_cv.png}
+\caption{Time-ordered cross-validation. Blue chunks are used for training and orange is the chunk used for checking. December (red) is held back until the very end.}
+\label{fig:cv}
+\end{figure}
+
+\subsection{Results for My Four Models}
+Table~\ref{tab:res} gives the December results next to the cross-validation scores. The random forest is the best of my four. By cross-validation it had the highest PR-AUC (0.72) and the smallest spread between folds. On December it found 443 of the 652 fraud cases, missed 209, and raised 158 false alarms out of about 131,000 legitimate purchases.
+
+\begin{table}[!t]
+\caption{My Four Models on the Test Month}
+\label{tab:res}
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Model & Prec. & Rec. & F1 & PR-AUC & CV PR-AUC \\
+\midrule
+Logistic regression & 0.03 & 0.03 & 0.03 & 0.006 & 0.13 \\
+Decision tree & 0.67 & 0.74 & 0.70 & 0.773 & 0.46 \\
+Random forest & 0.74 & 0.68 & 0.71 & 0.763 & 0.72 \\
+Extra trees & 0.84 & 0.28 & 0.42 & 0.488 & 0.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:pr} shows the precision-recall curves. A curve near the top-right corner is better. The random forest and decision tree stay high, extra trees are lower, and logistic regression is no better than guessing. Here is what I found for each model:
+\begin{enumerate}
+\item[(a)] Logistic regression failed. I believe one straight line cannot capture how fraud depends on a mix of amount, hour, and history. This is my best guess, and I did not run a test to prove it.
+\item[(b)] The decision tree looked good on December, but its cross-validation scores jumped between 0.06 and 0.79 from fold to fold. Therefore, it is not stable.
+\item[(c)] The random forest averages many trees, which fixes that problem. It had the best and most steady cross-validation score, so I picked it as my headline model.
+\item[(d)] Extra trees were very precise (0.84), but they missed most fraud (recall 0.28) and overfit the training data.
+\end{enumerate}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_pr4.png}
+\caption{Precision-recall curves for my four models on the December test month. The number in the legend is the PR-AUC. The dashed line is random guessing.}
+\label{fig:pr}
+\end{figure}
+
+Logan's models, such as LightGBM, score close to the random forest or slightly higher on December (LightGBM has a PR-AUC of 0.81). With only 652 fraud cases, differences this small are not reliable. Therefore, I do not claim the random forest beats them.
+
+\subsection{Screenshots of the Demo Website}
+The same website has a results page (Fig.~\ref{fig:results}). It shows the test PR-AUC of each model, the random forest's counts on December (443 fraud caught, 209 missed, 158 false alarms), and which features matter most to the random forest. In the top-left panel, each bar is one model's PR-AUC on December. The random forest, decision tree, and Logan's boosted models have long bars, while logistic regression has almost none. This matches Table~\ref{tab:res}. The top-right panel gives the random forest's four counts: 443 fraud caught, 209 fraud missed, 158 false alarms, and 130,796 legitimate purchases left alone. The bottom panels show which inputs the forest relies on most. The purchase amount matters most, followed by the night flag and the hour. This matches the data, because in our simulated fraud the median amount is \$500 compared to \$44 for normal purchases, and 86\% of fraud happens at night compared to 30\% of normal purchases.
+
+The trained models also power a web demo (Fig.~\ref{fig:demo}). In the example, an \$890 online purchase at 2:30 a.m. in a city 205 miles from home gets a random forest fraud score of 99 out of 100 and is marked ``Likely fraud.'' The panel lists what pushed the score up, which was a large amount and the late hour. A \$4 coffee near home at 9 a.m. scores 9 and is marked ``Looks normal.'' The demo has no real customer database, so the user types in the recent activity. The left side of Fig.~\ref{fig:demo} is the input form. The user picks a scenario or types the home city, store city, amount, category, date, time, and age, and then chooses one of the eight models. The middle and right sides are two results. The circle shows the fraud score from 0 to 100, and the colored label gives the decision. The bars under the circle show how much each input pushed the score up or down. The list at the bottom shows the score from all eight models for the same purchase, so the user can see where the models agree and disagree. For the late-night purchase, the random forest and most other models score above 90, while the linear SVM scores near zero, which matches its poor test results.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_results.png}
+\caption{Results page of the demo website. Top left: test PR-AUC for each model (my four are logistic regression, decision tree, random forest, and extra trees). Top right: random forest results on December. Bottom: which features matter most to the random forest, and a feature-group test.}
+\label{fig:results}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_demo.png}
+\caption{The demo page. Left: the input form filled in for the ``late-night electronics'' scenario (\$890 online shopping, 2:30 a.m., age 34), with the model buttons and the Score button. Middle: the result, a score of 99 and ``Likely fraud,'' with the factors that moved it. Right: a coffee purchase near home scores 9, ``Looks normal.''}
+\label{fig:demo}
+\end{figure*}
+
+\section{User Guide}
+All code is public at \url{https://github.com/joshmfrancis/FraudLens}. Python 3.11 or newer is needed only for Option B.
+
+\subsection{Try the Live Website (Easiest, No Installation)}
+\begin{enumerate}
+\item Open \url{https://fraudlens-ml.netlify.app} in any web browser.
+\item On the Demo tab, click a scenario such as ``Late-night electronics.'' The form fills in.
+\item If you like, change the amount, cities, category, time, or age, and pick a model with the model buttons.
+\item Click Score transaction. You will see a fraud score from 0 to 100 and the factors behind it.
+\item Scroll down to see the results of all the models.
+\end{enumerate}
+
+\subsection{Run It on Your Own Computer}
+\begin{enumerate}
+\item On the GitHub page, click the green Code button, then Download ZIP, and unzip it.
+\item Open Terminal (Mac) or PowerShell (Windows) in the folder ``Project Files/fraud-detection-ml.''
+\item Create and start a Python environment. On Mac:\\
+{\footnotesize\verb|python3 -m venv .venv && source .venv/bin/activate|}
+\item On Windows:\\
+{\footnotesize\verb|py -m venv .venv|, then {\footnotesize\verb|.venv\Scripts\Activate.ps1|}}
+\item Install the libraries (Mac users first run ``brew install libomp'' once):\\
+{\footnotesize\verb|python -m pip install -r requirements.txt|}
+\item Start the app:\\
+{\footnotesize\verb|uvicorn app.server:app --port 8000|}
+\item Open \url{http://localhost:8000} in a browser. Press Ctrl+C in the terminal to stop.
+\end{enumerate}
+
+\section{Limitations and Future Work}
+\subsection{Limitations}
+\begin{enumerate}
+\item The data is simulated. In this generator, distance from home does not matter and the fraud rate is a setting. Therefore, the scores do not tell us how well the models would do on real transactions.
+\item The test is one month with only 652 fraud cases, so small differences between models are not reliable.
+\item My tuning grids were small, with only 9 setting combinations for each tree model.
+\item Class weights make the scores run high, so they are not true probabilities.
+\item F1 treats a missed fraud and a false alarm as equally costly. I believe this is not true for a real bank.
+\end{enumerate}
+
+\subsection{Future Work}
+\begin{enumerate}
+\item Test on real transaction data, with permission.
+\item Choose the cutoff using the real dollar cost of missed fraud compared to false alarms.
+\item Add richer history features, such as the customer's usual stores and hours.
+\item Give logistic regression combined features to see if that fixes it.
+\item Use wider tuning grids.
+\end{enumerate}
+
+\subsection{Reflection}
+The main thing I learned is that how you test matters more than which model you pick. My early results looked great for the wrong reasons. Each fix made the numbers lower but more believable. The fixes were time-ordered testing, history features that cannot see the future, and PR-AUC. Working with Logan, who built the other four models, let us compare eight models under the same rules.
+
+\begin{thebibliography}{00}
+\bibitem{dalpozzolo} A. Dal Pozzolo, G. Boracchi, O. Caelen, C. Alippi, and G. Bontempi, ``Credit card fraud detection: A realistic modeling and a novel learning strategy,'' \textit{IEEE Trans. Neural Netw. Learn. Syst.}, vol. 29, no. 8, pp. 3784-3797, Aug. 2018.
+\bibitem{sparkov} B. Harris, ``Sparkov Data Generation,'' GitHub repository. [Online]. Available: \url{https://github.com/namebrandon/Sparkov_Data_Generation}
+\end{thebibliography}
+
+\end{document}
